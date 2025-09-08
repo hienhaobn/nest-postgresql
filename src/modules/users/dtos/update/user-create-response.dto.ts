@@ -1,0 +1,16 @@
+import { Exclude, Expose } from 'class-transformer';
+
+export class UserUpdateResponseDto {
+  @Expose()
+  id: string;
+  @Expose()
+  name: string;
+  @Expose()
+  email: string;
+  @Exclude()
+  password: string;
+
+  constructor(partial: Partial<UserUpdateResponseDto>) {
+    Object.assign(this, partial);
+  }
+}
