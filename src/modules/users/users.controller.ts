@@ -6,20 +6,27 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UserCreateRequestDto } from './dtos/create/user-create-request.dto';
 import { UsersService } from './users.service';
 import { UserUpdateRequestDto } from './dtos/update/user-update-request.dto';
+import { ApiPaginatedResponse } from 'src/common/dtos/openapi.response.dto';
+import { UserCreateResponseDto } from './dtos/create/user-create-response.dto';
+import { QueryDto } from 'src/common/dtos/query.dto';
 
 @ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @ApiPaginatedResponse(UserCreateResponseDto)
   @Get()
-  getUsers() {
-    return this.usersService.getUsers();
+  async getUsers(@Query() query: QueryDto) {
+    const { limit, cursor } = query;
+
+    return this.usersService.getUsers({ limit, cursor });
   }
 
   @Get(':id')

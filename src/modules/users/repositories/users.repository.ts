@@ -10,10 +10,18 @@ export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {
     this.prisma = prisma;
   }
-  async getUsers() {
+  async getUsers({
+    limit,
+    cursor,
+  }: {
+    limit: number;
+    cursor: string;
+  }): Promise<User[]> {
     return this.prisma.user.findMany({
+      take: limit + 1,
+      cursor: cursor ? { id: cursor } : undefined,
       orderBy: {
-        id: 'asc',
+        createdAt: 'asc',
       },
     });
   }

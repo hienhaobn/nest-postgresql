@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { UserCreateRequestDto } from './dtos/create/user-create-request.dto';
-import { UserCreateResponseDto } from './dtos/create/user-create-response.dto';
+import {
+  PaginatedUserCreateResponseDto,
+  UserCreateResponseDto,
+} from './dtos/create/user-create-response.dto';
 import { UsersRepository } from './repositories/users.repository';
 import { UserUpdateRequestDto } from './dtos/update/user-update-request.dto';
 import { UserUpdateResponseDto } from './dtos/update/user-create-response.dto';
@@ -10,9 +13,45 @@ export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {
     this.usersRepository = usersRepository;
   }
-  async getUsers(): Promise<UserCreateResponseDto[]> {
-    const users = await this.usersRepository.getUsers();
-    return users.map((user) => new UserCreateResponseDto(user));
+  async getUsers({
+    limit,
+    cursor,
+  }: {
+    limit: number;
+    cursor: string;
+  }): Promise<PaginatedUserCreateResponseDto> {
+    let prevCursor: string | null = null;
+    let nextCursor: string | null = null;
+
+    if (cursor) {
+      const isCursorPresent = await this.usersRepository.getUser(cursor);
+
+      console.log('isCursorPresent', isCursorPresent);
+      console.log('cursor', cursor);
+      if (!isCursorPresent) {
+        throw new ReferenceError('The provided cursor does not exist!');
+      }
+    }
+
+    const users = await this.usersRepository.getUsers({
+      limit,
+      cursor,
+    });
+
+    if (users.length === limit + 1) {
+      nextCursor = users[users.length - 1].id;
+      users.pop();
+    }
+
+    if (cursor) {
+      prevCursor = cursor;
+    }
+
+    return {
+      data: users.map((user) => new UserCreateResponseDto(user)),
+      prevCursor,
+      nextCursor,
+    };
   }
 
   async getUser(id: string): Promise<UserCreateResponseDto | null> {
